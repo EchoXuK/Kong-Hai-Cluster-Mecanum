@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+
+.codex
+.vscode/
+
+jax_cache/
+tuning_outputs/
+se2_controller_debug.log
+
+*.png
+*.mp4
+*.jsonl
+*.csv

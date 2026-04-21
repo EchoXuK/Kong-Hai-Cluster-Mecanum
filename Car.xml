@@ -1,0 +1,326 @@
+<mujoco model="carbot_mecanum_v2">
+    <compiler angle="radian" autolimits="true"/>
+
+    <option gravity="0 0 -9.81" timestep="0.002" integrator="RK4"/>
+
+    <default>
+        <joint armature="0.001" damping="0.005"/>
+        <!-- <joint armature="0.000" damping="0.000"/> -->
+        <geom condim="3" friction="1.0 0.02 0.001" solref="0.005 1"/>
+        <motor ctrllimited="true"/>
+        <default class="roller">
+            <joint armature="0.0" damping="0.0" frictionloss="0.0"/>
+        </default>
+    </default>
+
+    <asset>
+        <texture name="texplane" type="2d" builtin="checker" rgb1=".2 .3 .4" rgb2=".1 .2 .3" width="512" height="512"/>
+        <material name="mat_ground" reflectance="0.3" texture="texplane" texrepeat="2 2" texuniform="true"/>
+        <material name="mat_chassis" rgba="0.25 0.25 0.30 1"/>
+        <material name="mat_wheel" rgba="0.15 0.15 0.15 1"/>
+        <material name="mat_roller" rgba="0.35 0.35 0.35 1"/>
+    </asset>
+
+    <worldbody>
+        <geom name="ground" type="plane" size="6 6 0.1" pos="0 0 0" material="mat_ground"/>
+        <light name="sun" directional="true" diffuse="1 1 1" specular="0.1 0.1 0.1" pos="0 0 3" dir="0 0 -1"/>
+
+        <body name="base_footprint" pos="0 0 0.0315">
+            <freejoint/>
+
+            <body name="base" pos="0 0 0">
+                <inertial pos="0 0 -0.05" mass="2" diaginertia="0.10 0.18 0.22"/>
+
+                <geom name="chassis_collision" type="box" pos="0 0 0.01575" size="0.141 0.0715 0.01575" contype="1" conaffinity="0" rgba="0 0 0 0"/>
+                <geom name="chassis_visual" type="box" pos="0 0 0.01575" size="0.141 0.0715 0.01575" contype="0" conaffinity="0" material="mat_chassis"/>
+
+                <!-- 物理位置在左侧 (y=0.08875), 名称由 front_right 修正为 front_left -->
+                <body name="front_left_wheel_intermediate_link" pos="0.099 0.08875 0.0">
+                    <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="0.3" diaginertia="0.000100825 0.0001488375 0.000100825" />
+                    <joint name="front_left_wheel_rolling_joint" pos="0 0 0" axis="0 1 0" />
+                    <geom size="0.0315 0.01625" quat="0.707107 0.707107 0 0" type="cylinder" rgba="0.2 0.2 0.2 0.5" contype="0" conaffinity="0"/>
+                    
+                    <body name="front_left_roller_0_link" pos="0.0252 0.0 0.0">
+                        <joint name="front_left_slipping_0_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.0 -1.0 1.0"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.0 0.0154375 -0.0154375 -0.0 -0.0154375 0.0154375" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_1_link" pos="0.021823840175367856 0.0 0.012599999999999998">
+                        <joint name="front_left_slipping_1_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.49999999999999994 -1.0 0.8660254037844387"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.007718749999999999 0.0154375 -0.013369267170922272 -0.007718749999999999 -0.0154375 0.013369267170922272" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_2_link" pos="0.012600000000000004 0.0 0.021823840175367853">
+                        <joint name="front_left_slipping_2_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.8660254037844386 -1.0 0.5000000000000001"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.01336926717092227 0.0154375 -0.007718750000000002 -0.01336926717092227 -0.0154375 0.007718750000000002" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_3_link" pos="1.543054966925665e-18 0.0 0.0252">
+                        <joint name="front_left_slipping_3_joint" class="roller" type="hinge" pos="0 0 0" axis="-1.0 -1.0 6.123233995736766e-17"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.0154375 0.0154375 -9.452742480918633e-19 -0.0154375 -0.0154375 9.452742480918633e-19" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_4_link" pos="-0.012599999999999995 0.0 0.021823840175367856">
+                        <joint name="front_left_slipping_4_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.8660254037844387 -1.0 -0.4999999999999998"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.013369267170922272 0.0154375 0.0077187499999999964 -0.013369267170922272 -0.0154375 -0.0077187499999999964" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_5_link" pos="-0.02182384017536785 0.0 0.012600000000000009">
+                        <joint name="front_left_slipping_5_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.5000000000000003 -1.0 -0.8660254037844385" limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.007718750000000005 0.0154375 0.013369267170922268 -0.007718750000000005 -0.0154375 -0.013369267170922268" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_6_link" pos="-0.0252 0.0 3.08610993385133e-18">
+                        <joint name="front_left_slipping_6_joint" class="roller" type="hinge" pos="0 0 0" axis="-1.2246467991473532e-16 -1.0 -1.0" limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="1.8905484961837266e-18 0.0154375 0.0154375 -1.8905484961837266e-18 -0.0154375 -0.0154375" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_7_link" pos="-0.02182384017536786 0.0 -0.012599999999999993">
+                        <joint name="front_left_slipping_7_joint" class="roller" type="hinge" pos="0 0 0" axis="0.4999999999999997 -1.0 -0.8660254037844388"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.007718749999999996 0.0154375 0.013369267170922274 0.007718749999999996 -0.0154375 -0.013369267170922274" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_8_link" pos="-0.01260000000000001 0.0 -0.021823840175367846">
+                        <joint name="front_left_slipping_8_joint" class="roller" type="hinge" pos="0 0 0" axis="0.8660254037844384 -1.0 -0.5000000000000004"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.013369267170922267 0.0154375 0.007718750000000007 0.013369267170922267 -0.0154375 -0.007718750000000007" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_9_link" pos="-4.6291649007769946e-18 0.0 -0.0252">
+                        <joint name="front_left_slipping_9_joint" class="roller" type="hinge" pos="0 0 0" axis="1.0 -1.0 -1.8369701987210297e-16"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.0154375 0.0154375 2.8358227442755897e-18 0.0154375 -0.0154375 -2.8358227442755897e-18" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_10_link" pos="0.012599999999999983 0.0 -0.021823840175367863">
+                        <joint name="front_left_slipping_10_joint" class="roller" type="hinge" pos="0 0 0" axis="0.866025403784439 -1.0 0.49999999999999933"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.013369267170922277 0.0154375 -0.0077187499999999895 0.013369267170922277 -0.0154375 0.0077187499999999895" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_left_roller_11_link" pos="0.021823840175367846 0.0 -0.01260000000000001">
+                        <joint name="front_left_slipping_11_joint" class="roller" type="hinge" pos="0 0 0" axis="0.5000000000000004 -1.0 0.8660254037844384"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.007718750000000007 0.0154375 -0.013369267170922267 0.007718750000000007 -0.0154375 0.013369267170922267" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                </body>
+
+                <!-- 物理位置在右侧 (y=-0.08875), 名称由 front_left 修正为 front_right -->
+                <body name="front_right_wheel_intermediate_link" pos="0.099 -0.08875 0.0">
+                    <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="0.3" diaginertia="0.000100825 0.0001488375 0.000100825" />
+                    <joint name="front_right_wheel_rolling_joint" pos="0 0 0" axis="0 1 0" />
+                    <geom size="0.0315 0.01625" quat="0.707107 0.707107 0 0" type="cylinder" rgba="0.2 0.2 0.2 0.5" contype="0" conaffinity="0"/>
+                    
+                    <body name="front_right_roller_0_link" pos="0.0252 0.0 0.0">
+                        <joint name="front_right_slipping_0_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.0 1.0 1.0"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.0 -0.0154375 -0.0154375 -0.0 0.0154375 0.0154375" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_1_link" pos="0.021823840175367856 0.0 0.012599999999999998">
+                        <joint name="front_right_slipping_1_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.49999999999999994 1.0 0.8660254037844387"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.007718749999999999 -0.0154375 -0.013369267170922272 -0.007718749999999999 0.0154375 0.013369267170922272" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_2_link" pos="0.012600000000000004 0.0 0.021823840175367853">
+                        <joint name="front_right_slipping_2_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.8660254037844386 1.0 0.5000000000000001"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.01336926717092227 -0.0154375 -0.007718750000000002 -0.01336926717092227 0.0154375 0.007718750000000002" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_3_link" pos="1.543054966925665e-18 0.0 0.0252">
+                        <joint name="front_right_slipping_3_joint" class="roller" type="hinge" pos="0 0 0" axis="-1.0 1.0 6.123233995736766e-17"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.0154375 -0.0154375 -9.452742480918633e-19 -0.0154375 0.0154375 9.452742480918633e-19" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_4_link" pos="-0.012599999999999995 0.0 0.021823840175367856">
+                        <joint name="front_right_slipping_4_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.8660254037844387 1.0 -0.4999999999999998"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.013369267170922272 -0.0154375 0.0077187499999999964 -0.013369267170922272 0.0154375 -0.0077187499999999964" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_5_link" pos="-0.02182384017536785 0.0 0.012600000000000009">
+                        <joint name="front_right_slipping_5_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.5000000000000003 1.0 -0.8660254037844385"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.007718750000000005 -0.0154375 0.013369267170922268 -0.007718750000000005 0.0154375 -0.013369267170922268" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_6_link" pos="-0.0252 0.0 3.08610993385133e-18">
+                        <joint name="front_right_slipping_6_joint" class="roller" type="hinge" pos="0 0 0" axis="-1.2246467991473532e-16 1.0 -1.0"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="1.8905484961837266e-18 -0.0154375 0.0154375 -1.8905484961837266e-18 0.0154375 -0.0154375" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_7_link" pos="-0.02182384017536786 0.0 -0.012599999999999993">
+                        <joint name="front_right_slipping_7_joint" class="roller" type="hinge" pos="0 0 0" axis="0.4999999999999997 1.0 -0.8660254037844388"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.007718749999999996 -0.0154375 0.013369267170922274 0.007718749999999996 0.0154375 -0.013369267170922274" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_8_link" pos="-0.01260000000000001 0.0 -0.021823840175367846">
+                        <joint name="front_right_slipping_8_joint" class="roller" type="hinge" pos="0 0 0" axis="0.8660254037844384 1.0 -0.5000000000000004"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.013369267170922267 -0.0154375 0.007718750000000007 0.013369267170922267 0.0154375 -0.007718750000000007" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_9_link" pos="-4.6291649007769946e-18 0.0 -0.0252">
+                        <joint name="front_right_slipping_9_joint" class="roller" type="hinge" pos="0 0 0" axis="1.0 1.0 -1.8369701987210297e-16"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.0154375 -0.0154375 2.8358227442755897e-18 0.0154375 0.0154375 -2.8358227442755897e-18" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_10_link" pos="0.012599999999999983 0.0 -0.021823840175367863">
+                        <joint name="front_right_slipping_10_joint" class="roller" type="hinge" pos="0 0 0" axis="0.866025403784439 1.0 0.49999999999999933"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.013369267170922277 -0.0154375 -0.0077187499999999895 0.013369267170922277 0.0154375 0.0077187499999999895" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="front_right_roller_11_link" pos="0.021823840175367846 0.0 -0.01260000000000001">
+                        <joint name="front_right_slipping_11_joint" class="roller" type="hinge" pos="0 0 0" axis="0.5000000000000004 1.0 0.8660254037844384"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.007718750000000007 -0.0154375 -0.013369267170922267 0.007718750000000007 0.0154375 0.013369267170922267" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                </body>
+
+                <!-- 物理位置在左侧 (y=0.08875), 名称由 back_right 修正为 back_left -->
+                <body name="back_left_wheel_intermediate_link" pos="-0.099 0.08875 0.0">
+                    <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="0.3" diaginertia="0.000100825 0.0001488375 0.000100825" />
+                    <joint name="back_left_wheel_rolling_joint" pos="0 0 0" axis="0 1 0" />
+                    <geom size="0.0315 0.01625" quat="0.707107 0.707107 0 0" type="cylinder" rgba="0.2 0.2 0.2 0.5" contype="0" conaffinity="0"/>
+                    
+                    <body name="back_left_roller_0_link" pos="0.0252 0.0 0.0">
+                        <joint name="back_left_slipping_0_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.0 1.0 1.0"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.0 -0.0154375 -0.0154375 -0.0 0.0154375 0.0154375" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_1_link" pos="0.021823840175367856 0.0 0.012599999999999998">
+                        <joint name="back_left_slipping_1_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.49999999999999994 1.0 0.8660254037844387"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.007718749999999999 -0.0154375 -0.013369267170922272 -0.007718749999999999 0.0154375 0.013369267170922272" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_2_link" pos="0.012600000000000004 0.0 0.021823840175367853">
+                        <joint name="back_left_slipping_2_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.8660254037844386 1.0 0.5000000000000001"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.01336926717092227 -0.0154375 -0.007718750000000002 -0.01336926717092227 0.0154375 0.007718750000000002" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_3_link" pos="1.543054966925665e-18 0.0 0.0252">
+                        <joint name="back_left_slipping_3_joint" class="roller" type="hinge" pos="0 0 0" axis="-1.0 1.0 6.123233995736766e-17"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.0154375 -0.0154375 -9.452742480918633e-19 -0.0154375 0.0154375 9.452742480918633e-19" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_4_link" pos="-0.012599999999999995 0.0 0.021823840175367856">
+                        <joint name="back_left_slipping_4_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.8660254037844387 1.0 -0.4999999999999998"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.013369267170922272 -0.0154375 0.0077187499999999964 -0.013369267170922272 0.0154375 -0.0077187499999999964" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_5_link" pos="-0.02182384017536785 0.0 0.012600000000000009">
+                        <joint name="back_left_slipping_5_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.5000000000000003 1.0 -0.8660254037844385"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.007718750000000005 -0.0154375 0.013369267170922268 -0.007718750000000005 0.0154375 -0.013369267170922268" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_6_link" pos="-0.0252 0.0 3.08610993385133e-18">
+                        <joint name="back_left_slipping_6_joint" class="roller" type="hinge" pos="0 0 0" axis="-1.2246467991473532e-16 1.0 -1.0"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="1.8905484961837266e-18 -0.0154375 0.0154375 -1.8905484961837266e-18 0.0154375 -0.0154375" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_7_link" pos="-0.02182384017536786 0.0 -0.012599999999999993">
+                        <joint name="back_left_slipping_7_joint" class="roller" type="hinge" pos="0 0 0" axis="0.4999999999999997 1.0 -0.8660254037844388"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.007718749999999996 -0.0154375 0.013369267170922274 0.007718749999999996 0.0154375 -0.013369267170922274" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_8_link" pos="-0.01260000000000001 0.0 -0.021823840175367846">
+                        <joint name="back_left_slipping_8_joint" class="roller" type="hinge" pos="0 0 0" axis="0.8660254037844384 1.0 -0.5000000000000004"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.013369267170922267 -0.0154375 0.007718750000000007 0.013369267170922267 0.0154375 -0.007718750000000007" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_9_link" pos="-4.6291649007769946e-18 0.0 -0.0252">
+                        <joint name="back_left_slipping_9_joint" class="roller" type="hinge" pos="0 0 0" axis="1.0 1.0 -1.8369701987210297e-16"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.0154375 -0.0154375 2.8358227442755897e-18 0.0154375 0.0154375 -2.8358227442755897e-18" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_10_link" pos="0.012599999999999983 0.0 -0.021823840175367863">
+                        <joint name="back_left_slipping_10_joint" class="roller" type="hinge" pos="0 0 0" axis="0.866025403784439 1.0 0.49999999999999933"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.013369267170922277 -0.0154375 -0.0077187499999999895 0.013369267170922277 0.0154375 0.0077187499999999895" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_left_roller_11_link" pos="0.021823840175367846 0.0 -0.01260000000000001">
+                        <joint name="back_left_slipping_11_joint" class="roller" type="hinge" pos="0 0 0" axis="0.5000000000000004 1.0 0.8660254037844384"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.007718750000000007 -0.0154375 -0.013369267170922267 0.007718750000000007 0.0154375 0.013369267170922267" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                </body>
+
+                <!-- 物理位置在右侧 (y=-0.08875), 名称由 back_left 修正为 back_right -->
+                <body name="back_right_wheel_intermediate_link" pos="-0.099 -0.08875 0.0">
+                    <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="0.3" diaginertia="0.000100825 0.0001488375 0.000100825" />
+                    <joint name="back_right_wheel_rolling_joint" pos="0 0 0" axis="0 1 0" />
+                    <geom size="0.0315 0.01625" quat="0.707107 0.707107 0 0" type="cylinder" rgba="0.2 0.2 0.2 0.5" contype="0" conaffinity="0"/>
+                    
+                    <body name="back_right_roller_0_link" pos="0.0252 0.0 0.0">
+                        <joint name="back_right_slipping_0_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.0 -1.0 1.0"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.0 0.0154375 -0.0154375 -0.0 -0.0154375 0.0154375" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_1_link" pos="0.021823840175367856 0.0 0.012599999999999998">
+                        <joint name="back_right_slipping_1_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.49999999999999994 -1.0 0.8660254037844387"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.007718749999999999 0.0154375 -0.013369267170922272 -0.007718749999999999 -0.0154375 0.013369267170922272" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_2_link" pos="0.012600000000000004 0.0 0.021823840175367853">
+                        <joint name="back_right_slipping_2_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.8660254037844386 -1.0 0.5000000000000001"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.01336926717092227 0.0154375 -0.007718750000000002 -0.01336926717092227 -0.0154375 0.007718750000000002" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_3_link" pos="1.543054966925665e-18 0.0 0.0252">
+                        <joint name="back_right_slipping_3_joint" class="roller" type="hinge" pos="0 0 0" axis="-1.0 -1.0 6.123233995736766e-17"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.0154375 0.0154375 -9.452742480918633e-19 -0.0154375 -0.0154375 9.452742480918633e-19" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_4_link" pos="-0.012599999999999995 0.0 0.021823840175367856">
+                        <joint name="back_right_slipping_4_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.8660254037844387 -1.0 -0.4999999999999998"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.013369267170922272 0.0154375 0.0077187499999999964 -0.013369267170922272 -0.0154375 -0.0077187499999999964" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_5_link" pos="-0.02182384017536785 0.0 0.012600000000000009">
+                        <joint name="back_right_slipping_5_joint" class="roller" type="hinge" pos="0 0 0" axis="-0.5000000000000003 -1.0 -0.8660254037844385"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="0.007718750000000005 0.0154375 0.013369267170922268 -0.007718750000000005 -0.0154375 -0.013369267170922268" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_6_link" pos="-0.0252 0.0 3.08610993385133e-18">
+                        <joint name="back_right_slipping_6_joint" class="roller" type="hinge" pos="0 0 0" axis="-1.2246467991473532e-16 -1.0 -1.0"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="1.8905484961837266e-18 0.0154375 0.0154375 -1.8905484961837266e-18 -0.0154375 -0.0154375" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_7_link" pos="-0.02182384017536786 0.0 -0.012599999999999993">
+                        <joint name="back_right_slipping_7_joint" class="roller" type="hinge" pos="0 0 0" axis="0.4999999999999997 -1.0 -0.8660254037844388"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.007718749999999996 0.0154375 0.013369267170922274 0.007718749999999996 -0.0154375 -0.013369267170922274" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_8_link" pos="-0.01260000000000001 0.0 -0.021823840175367846">
+                        <joint name="back_right_slipping_8_joint" class="roller" type="hinge" pos="0 0 0" axis="0.8660254037844384 -1.0 -0.5000000000000004"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.013369267170922267 0.0154375 0.007718750000000007 0.013369267170922267 -0.0154375 -0.007718750000000007" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_9_link" pos="-4.6291649007769946e-18 0.0 -0.0252">
+                        <joint name="back_right_slipping_9_joint" class="roller" type="hinge" pos="0 0 0" axis="1.0 -1.0 -1.8369701987210297e-16"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.0154375 0.0154375 2.8358227442755897e-18 0.0154375 -0.0154375 -2.8358227442755897e-18" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_10_link" pos="0.012599999999999983 0.0 -0.021823840175367863">
+                        <joint name="back_right_slipping_10_joint" class="roller" type="hinge" pos="0 0 0" axis="0.866025403784439 -1.0 0.49999999999999933"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.013369267170922277 0.0154375 -0.0077187499999999895 0.013369267170922277 -0.0154375 0.0077187499999999895" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                    <body name="back_right_roller_11_link" pos="0.021823840175367846 0.0 -0.01260000000000001">
+                        <joint name="back_right_slipping_11_joint" class="roller" type="hinge" pos="0 0 0" axis="0.5000000000000004 -1.0 0.8660254037844384"  limited="false" actuatorfrclimited="false"/>
+                        <inertial pos="0 0 0" mass="0.01" diaginertia="1e-5 1e-5 1e-5" />
+                        <geom type="capsule" fromto="-0.007718750000000007 0.0154375 -0.013369267170922267 0.007718750000000007 -0.0154375 0.013369267170922267" size="0.0063" rgba="0.2 0.2 0.2 1" contype="1" conaffinity="0" friction="1.2 0.05 0.01"/>
+                    </body>
+                </body>
+
+            </body>
+        </body>
+    </worldbody>
+
+    <actuator>
+        <!-- 控制器 u0 (前左) 现已直接绑定正确对应的 front_left 关节 -->
+        <motor name="front_left_wheel_rolling_joint" joint="front_left_wheel_rolling_joint" ctrlrange="-0.5 0.5" gear="1"/>
+        
+        <!-- 控制器 u1 (前右) 现已直接绑定正确对应的 front_right 关节 -->
+        <motor name="front_right_wheel_rolling_joint" joint="front_right_wheel_rolling_joint" ctrlrange="-0.5 0.5" gear="1"/>
+        
+        <!-- 控制器 u2 (后左) 现已直接绑定正确对应的 back_left 关节 -->
+        <motor name="back_left_wheel_rolling_joint" joint="back_left_wheel_rolling_joint" ctrlrange="-0.5 0.5" gear="1"/>
+        
+        <!-- 控制器 u3 (后右) 现已直接绑定正确对应的 back_right 关节 -->
+        <motor name="back_right_wheel_rolling_joint" joint="back_right_wheel_rolling_joint" ctrlrange="-0.5 0.5" gear="1"/>
+    </actuator>
+</mujoco>
